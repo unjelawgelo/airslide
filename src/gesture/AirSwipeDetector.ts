@@ -6,7 +6,6 @@ import {
   TrackingPhase,
   TrackingPoint,
 } from './GestureTypes';
-
 export const DEFAULT_CONFIG: AirSwipeDetectorConfig = {
   minDisplacement: 0.12, // 12% screen width: effortlessly responsive for hand waving
   minDurationMs: 80, // 80ms minimum
@@ -88,6 +87,22 @@ export class AirSwipeDetector {
    */
   public processFrame(poseState: HandPoseState, timestamp: number = performance.now()): GestureEvent | null {
     const trackingAnchor = poseState.trackingPoint || poseState.fingertip;
+
+    // Compute adaptive displacement threshold based on palm scale (hand distance from camera).
+    // When the hand is far away, palmScale is small → normalized swipe displacement is also smaller.
+    // We scale down minDisplacement proportionally so farther hands still trigger swipes.
+    const palmScale = poseState.palmCenter && poseState.wrist
+      ? Math.sqrt(
+          Math.pow(poseState.palmCenter.x - poseState.wrist.x, 2) +
+          Math.pow(poseState.palmCenter.y - poseState.wrist.y, 2)
+        )
+      : null;
+    // Typical close-range palmScale ≈ 0.18; far-range ≈ 0.08.
+    // Clamp adaptive factor between 0.6 (far) and 1.0 (close/normal).
+    const adaptiveFactor = palmScale !== null
+      ? Math.max(0.6, Math.min(1.0, palmScale / 0.18))
+      : 1.0;
+    const effectiveMinDisplacement = this.config.minDisplacement * adaptiveFactor;
 
     // 1. Check Cooldown
     if (this.phase === 'COOLDOWN') {
@@ -187,7 +202,7 @@ export class AirSwipeDetector {
       const absDeltaY = Math.abs(deltaY);
 
       // Check horizontal displacement threshold
-      if (absDeltaX >= this.config.minDisplacement) {
+      if (absDeltaX >= effectiveMinDisplacement) {
         // Reject vertical raising/dropping of the hand
         if (absDeltaY > absDeltaX * this.config.maxVerticalRatio) {
           continue;

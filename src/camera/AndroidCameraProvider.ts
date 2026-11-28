@@ -60,7 +60,9 @@ export class AndroidCameraProvider implements CameraProvider {
     this.stop();
     this.currentVideoElement = videoElement;
 
-    // Front-facing camera constraint for Android
+    // Front-facing camera constraint for Android.
+    // exposureMode + exposureCompensation boost brightness in dark rooms so MediaPipe
+    // can detect the hand even with minimal ambient light.
     const constraints: MediaStreamConstraints = {
       audio: false,
       video: {
@@ -68,6 +70,8 @@ export class AndroidCameraProvider implements CameraProvider {
         width: { ideal: 640, max: 1280 },
         height: { ideal: 480, max: 720 },
         frameRate: { ideal: 30, min: 15 },
+        // @ts-ignore — advanced constraints not in all TypeScript lib typings
+        advanced: [{ exposureMode: 'continuous' }, { exposureCompensation: 1.5 }],
       },
     };
 

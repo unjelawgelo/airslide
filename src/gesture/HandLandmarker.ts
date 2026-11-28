@@ -26,7 +26,9 @@ class HandLandmarkerServiceImpl implements HandLandmarkerService {
 
         const modelPath = `${window.location.origin}/models/hand_landmarker.task`;
 
-        // Attempt GPU delegate first for smooth 30 FPS; fallback to CPU if GPU not available
+        // Attempt GPU delegate first for smooth 30 FPS; fallback to CPU if GPU not available.
+        // Confidence thresholds are lowered (0.5 → 0.35/0.4) for better detection in
+        // low-light conditions and when hands are farther from the camera.
         try {
           this.landmarker = await MPHandLandmarker.createFromOptions(vision, {
             baseOptions: {
@@ -35,9 +37,9 @@ class HandLandmarkerServiceImpl implements HandLandmarkerService {
             },
             runningMode: 'VIDEO',
             numHands: 1,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5,
+            minHandDetectionConfidence: 0.35,
+            minHandPresenceConfidence: 0.35,
+            minTrackingConfidence: 0.4,
           });
         } catch (gpuError) {
           console.warn('MediaPipe GPU initialization failed, falling back to CPU:', gpuError);
@@ -48,9 +50,9 @@ class HandLandmarkerServiceImpl implements HandLandmarkerService {
             },
             runningMode: 'VIDEO',
             numHands: 1,
-            minHandDetectionConfidence: 0.5,
-            minHandPresenceConfidence: 0.5,
-            minTrackingConfidence: 0.5,
+            minHandDetectionConfidence: 0.35,
+            minHandPresenceConfidence: 0.35,
+            minTrackingConfidence: 0.4,
           });
         }
 

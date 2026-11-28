@@ -25,7 +25,9 @@ export class WebCameraProvider implements CameraProvider {
     this.stop();
     this.currentVideoElement = videoElement;
 
-    // Prefer front/user camera with balanced 640x480 resolution for low CPU footprint
+    // Prefer front/user camera with balanced 640x480 resolution for low CPU footprint.
+    // exposureMode + exposureCompensation help in dark environments by letting the camera
+    // auto-expose aggressively so MediaPipe can still pick up the hand silhouette.
     const constraints: MediaStreamConstraints = {
       audio: false,
       video: {
@@ -33,6 +35,8 @@ export class WebCameraProvider implements CameraProvider {
         width: { ideal: 640, min: 320, max: 1280 },
         height: { ideal: 480, min: 240, max: 720 },
         frameRate: { ideal: 30, min: 15, max: 30 },
+        // @ts-ignore — advanced constraints are not in all TypeScript lib typings
+        advanced: [{ exposureMode: 'continuous' }, { exposureCompensation: 1.5 }],
       },
     };
 
