@@ -42,6 +42,16 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    // Sync canvas resolution to its actual CSS display size to avoid blur/stretch
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    const displayW = Math.round(rect.width * dpr) || 280;
+    const displayH = Math.round(rect.height * dpr) || 158;
+    if (canvas.width !== displayW || canvas.height !== displayH) {
+      canvas.width = displayW;
+      canvas.height = displayH;
+    }
+
     const w = canvas.width;
     const h = canvas.height;
 
@@ -118,7 +128,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
       </div>
 
       <div className="debug-video-container">
-        <canvas ref={canvasRef} width={280} height={150} className="debug-canvas" />
+        <canvas ref={canvasRef} className="debug-canvas" />
       </div>
 
       <div className="debug-metrics-grid">

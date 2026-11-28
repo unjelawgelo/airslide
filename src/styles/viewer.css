@@ -183,7 +183,10 @@
   position: absolute;
   top: 1rem;
   right: 1rem;
-  width: 290px;
+  /* Responsive: never wider than viewport minus margins */
+  width: min(290px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  box-sizing: border-box;
   background: rgba(10, 14, 22, 0.88);
   border: 1px solid rgba(0, 229, 255, 0.3);
   backdrop-filter: blur(14px);
@@ -197,6 +200,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  /* Prevent panel from leaking outside the fixed viewer */
+  overflow: hidden;
 }
 
 .debug-header {
@@ -217,7 +222,8 @@
 .debug-video-container {
   position: relative;
   width: 100%;
-  height: 150px;
+  /* Height is proportional to 16:9 camera feed */
+  aspect-ratio: 16 / 9;
   background: #000;
   border-radius: 0.4rem;
   overflow: hidden;
@@ -227,6 +233,7 @@
 .debug-canvas {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
   transform: scaleX(-1);
 }
