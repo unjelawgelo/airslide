@@ -8,14 +8,16 @@ import '../styles/global.css';
 export const App: React.FC = () => {
   const [view, setView] = useState<'HOME' | 'VIEWER'>('HOME');
   const [debugMode, setDebugMode] = useState<boolean>(false);
+  const [zoomEnabled, setZoomEnabled] = useState<boolean>(true);
 
   const repository = useMemo(() => new PhotoRepository(), []);
   const controller = useMemo(() => new PhotoController(repository), [repository]);
 
-  const handlePhotosLoaded = (photos: PhotoItem[], debug: boolean) => {
+  const handlePhotosLoaded = (photos: PhotoItem[], debug: boolean, zoom: boolean) => {
     repository.setPhotos(photos);
     controller.setIndex(0);
     setDebugMode(debug);
+    setZoomEnabled(zoom);
     setView('VIEWER');
   };
 
@@ -29,12 +31,14 @@ export const App: React.FC = () => {
         <HomeScreen
           onPhotosLoaded={handlePhotosLoaded}
           defaultDebugMode={debugMode}
+          defaultZoomEnabled={zoomEnabled}
         />
       ) : (
         <PhotoViewer
           controller={controller}
           onExit={handleExitViewer}
           debugMode={debugMode}
+          zoomEnabled={zoomEnabled}
         />
       )}
     </div>

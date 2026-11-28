@@ -15,6 +15,7 @@ export interface UseAirGestureOptions {
   videoRef: React.RefObject<HTMLVideoElement | null>;
   isStreaming: boolean;
   enabled?: boolean;
+  zoomEnabled?: boolean;
   onSwipe: (direction: 'LEFT' | 'RIGHT') => void;
   onZoom?: (zoom: ZoomEvent) => void;
   isMirrored?: boolean;
@@ -32,6 +33,7 @@ export function useAirGesture({
   videoRef,
   isStreaming,
   enabled = true,
+  zoomEnabled = true,
   onSwipe,
   onZoom,
   isMirrored = true,
@@ -66,6 +68,8 @@ export function useAirGesture({
   onSwipeRef.current = onSwipe;
   const onZoomRef = useRef(onZoom);
   onZoomRef.current = onZoom;
+  const zoomEnabledRef = useRef(zoomEnabled);
+  zoomEnabledRef.current = zoomEnabled;
 
   // Smoothing for pinch focal point
   const smoothFocalRef = useRef<{ x: number; y: number } | null>(null);
@@ -132,11 +136,12 @@ export function useAirGesture({
 
         const pose = detectHandPose(landmarks);
 
-        // Handle ZOOM logic
+        // Handle ZOOM logic (only when zoomEnabled)
+        const activePinch = zoomEnabledRef.current && pose.isPinching;
         let currentZoomScale = 1.0;
         let focalPoint: { x: number; y: number } | null = null;
 
-        if (pose.isPinching && pose.pinchPoint) {
+        if (activePinch && pose.pinchPoint) {
           // Normalize focal point: in selfie mirrored mode, left is right
           const rawX = isMirrored ? (1.0 - pose.pinchPoint.x) : pose.pinchPoint.x;
           const rawY = pose.pinchPoint.y;
@@ -176,7 +181,7 @@ export function useAirGesture({
 
         // Only process horizontal swipes when NOT zooming!
         let gesture: GestureEvent | null = null;
-        if (!pose.isPinching) {
+        if (!activePinch) {
           gesture = detector.processFrame(pose, now);
         } else {
           // While pinching, reset swipe buffer so releasing doesn't cause sudden jump
@@ -190,7 +195,7 @@ export function useAirGesture({
         const lastG = gesture || detector.getLastGesture();
 
         setDebugInfo({
-          phase: pose.isPinching ? 'ZOOMED' : detector.getPhase(),
+          phase: activePinch ? 'ZOOMED' : detector.getPhase(),
           poseType: pose.poseType,
           isValidPose: pose.isValidPose,
           confidence: Math.round(pose.confidence * 100),
@@ -203,7 +208,7 @@ export function useAirGesture({
           isPointing: pose.isValidPose,
           pointingConfidence: Math.round(pose.confidence * 100),
           fingertip: smoothedPos,
-          isPinching: pose.isPinching,
+          isPinching: activePinch,
           zoomScale: currentZoomScale,
           pinchFocalPoint: focalPoint,
         });

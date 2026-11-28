@@ -14,12 +14,14 @@ export interface PhotoViewerProps {
   controller: PhotoController;
   onExit: () => void;
   debugMode?: boolean;
+  zoomEnabled?: boolean;
 }
 
 export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   controller,
   onExit,
   debugMode = false,
+  zoomEnabled = true,
 }) => {
   const [currentPhoto, setCurrentPhoto] = useState<PhotoItem | null>(() => controller.getCurrentPhoto());
   const [currentIndex, setCurrentIndex] = useState<number>(() => controller.getCurrentIndex());
@@ -78,6 +80,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
     videoRef,
     isStreaming,
     enabled: true,
+    zoomEnabled,
     onSwipe: handleAirSwipe,
     onZoom: handleAirZoom,
     isMirrored: true,
@@ -158,13 +161,13 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         } else {
           onExit();
         }
-      } else if (e.key === '+' || e.key === '=') {
+      } else if (zoomEnabled && (e.key === '+' || e.key === '=')) {
         e.preventDefault();
         setZoomScale((prev) => Math.min(3.5, prev + 0.5));
-      } else if (e.key === '-') {
+      } else if (zoomEnabled && e.key === '-') {
         e.preventDefault();
         setZoomScale((prev) => Math.max(1.0, prev - 0.5));
-      } else if (e.key === '0') {
+      } else if (zoomEnabled && e.key === '0') {
         e.preventDefault();
         setZoomScale(1.0);
       }
@@ -174,7 +177,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [handleNext, handlePrev, onExit, zoomScale]);
+  }, [handleNext, handlePrev, onExit, zoomScale, zoomEnabled]);
 
   const swipeTimeoutRef = useRef<number | null>(null);
   useEffect(() => {

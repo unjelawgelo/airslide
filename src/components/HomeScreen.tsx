@@ -5,15 +5,18 @@ import { PhotoStorage } from '../photos/PhotoStorage';
 import { generateSamplePhotos } from '../utils/imageUtils';
 
 export interface HomeScreenProps {
-  onPhotosLoaded: (photos: PhotoItem[], debug: boolean) => void;
+  onPhotosLoaded: (photos: PhotoItem[], debug: boolean, zoomEnabled: boolean) => void;
   defaultDebugMode?: boolean;
+  defaultZoomEnabled?: boolean;
 }
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   onPhotosLoaded,
   defaultDebugMode = false,
+  defaultZoomEnabled = true,
 }) => {
   const [debugMode, setDebugMode] = useState<boolean>(defaultDebugMode);
+  const [zoomEnabled, setZoomEnabled] = useState<boolean>(defaultZoomEnabled);
   const [loadingSamples, setLoadingSamples] = useState<boolean>(false);
   const [savedPhotos, setSavedPhotos] = useState<PhotoItem[]>([]);
   const [isLoadingSaved, setIsLoadingSaved] = useState<boolean>(true);
@@ -30,12 +33,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const handlePhotosSelected = (photos: PhotoItem[]) => {
     if (photos.length > 0) {
       setSavedPhotos(photos);
-      onPhotosLoaded(photos, debugMode);
+      onPhotosLoaded(photos, debugMode, zoomEnabled);
     }
   };
 
   const handleResumeSaved = () => {
-    if (savedPhotos.length > 0) onPhotosLoaded(savedPhotos, debugMode);
+    if (savedPhotos.length > 0) onPhotosLoaded(savedPhotos, debugMode, zoomEnabled);
   };
 
   const handleClearSaved = async () => {
@@ -46,7 +49,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const handleLoadSamples = () => {
     setLoadingSamples(true);
     setTimeout(() => {
-      onPhotosLoaded(generateSamplePhotos(), debugMode);
+      onPhotosLoaded(generateSamplePhotos(), debugMode, zoomEnabled);
       setLoadingSamples(false);
     }, 80);
   };
@@ -72,13 +75,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           <span className="label">Wave hand left</span>
           <span className="action">Previous photo</span>
         </div>
-        <div className="gesture-legend-row">
+        <div className="gesture-legend-row" style={{ opacity: zoomEnabled ? 1 : 0.3 }}>
           <span className="label">Pinch (thumb + index)</span>
-          <span className="action">Zoom in</span>
+          <span className="action">{zoomEnabled ? 'Zoom in' : 'Disabled'}</span>
         </div>
-        <div className="gesture-legend-row">
+        <div className="gesture-legend-row" style={{ opacity: zoomEnabled ? 1 : 0.3 }}>
           <span className="label">Open hand</span>
-          <span className="action">Zoom out</span>
+          <span className="action">{zoomEnabled ? 'Zoom out' : 'Disabled'}</span>
         </div>
       </div>
 
@@ -123,14 +126,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* Footer */}
       <div className="home-footer">
         <span>Offline · v1.0</span>
-        <label className="debug-toggle">
-          <input
-            type="checkbox"
-            checked={debugMode}
-            onChange={(e) => setDebugMode(e.target.checked)}
-          />
-          Debug
-        </label>
+        <div className="footer-toggles">
+          <label className="debug-toggle">
+            <input
+              type="checkbox"
+              checked={zoomEnabled}
+              onChange={(e) => setZoomEnabled(e.target.checked)}
+            />
+            Zoom
+          </label>
+          <label className="debug-toggle">
+            <input
+              type="checkbox"
+              checked={debugMode}
+              onChange={(e) => setDebugMode(e.target.checked)}
+            />
+            Debug
+          </label>
+        </div>
       </div>
 
     </div>

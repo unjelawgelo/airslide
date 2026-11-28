@@ -153,6 +153,12 @@ html, body, #root {
   color: rgba(255, 255, 255, 0.25);
 }
 
+.footer-toggles {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .debug-toggle {
   display: flex;
   align-items: center;
