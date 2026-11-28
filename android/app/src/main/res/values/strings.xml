@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AirSlide</string>
+    <string name="title_activity_main">AirSlide</string>
+    <string name="package_name">com.example.airslide</string>
+    <string name="custom_url_scheme">com.example.airslide</string>
+</resources>
